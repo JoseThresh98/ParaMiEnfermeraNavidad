@@ -60,11 +60,12 @@ function defaults(){
 }
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e}
 const CAT='<svg viewBox="0 0 120 90" aria-hidden="true"><path class="tail" d="M28 62C6 60 4 36 18 24" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><g fill="currentColor"><rect class="leg" x="34" y="66" width="9" height="22" rx="4"/><rect class="leg b" x="50" y="66" width="9" height="22" rx="4"/><rect class="leg" x="66" y="66" width="9" height="22" rx="4"/><rect class="leg b" x="80" y="66" width="9" height="22" rx="4"/><ellipse cx="57" cy="62" rx="36" ry="19"/><circle cx="88" cy="40" r="23"/><path d="M68 32L70 6L88 20ZM90 20L108 6L109 33Z"/></g><g fill="#4a2148"><ellipse class="eye" cx="81" cy="39" rx="3" ry="4"/><ellipse class="eye" cx="98" cy="39" rx="3" ry="4"/></g><path d="M86 47h7l-3.500 4z" fill="#e0508f"/></svg>';
+const DOG='<svg viewBox="0 0 120 90" aria-hidden="true"><path class="tail" d="M28 60Q10 50 14 32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><g fill="currentColor"><rect class="leg" x="33" y="66" width="11" height="22" rx="5"/><rect class="leg b" x="49" y="66" width="11" height="22" rx="5"/><rect class="leg" x="66" y="66" width="11" height="22" rx="5"/><rect class="leg b" x="80" y="66" width="11" height="22" rx="5"/><ellipse cx="57" cy="62" rx="36" ry="19"/><circle cx="86" cy="38" r="23"/><rect x="94" y="38" width="25" height="19" rx="9"/></g><g fill="#8a5a44"><ellipse cx="68" cy="37" rx="9" ry="21" transform="rotate(18 68 37)"/><ellipse class="eye" cx="94" cy="32" rx="3" ry="4"/><circle cx="116" cy="43" r="5"/></g><path d="M103 56q5 13 10 0z" fill="#ff7fa8"/></svg>';
 function critters(){
   const add=(cls,html)=>{const d=el('div',{className:cls,ariaHidden:'true'});d.innerHTML=html;document.body.append(d);return d};
-  for(const c of ['cat walk one','cat walk two','cat sit']){
-    const d=add(c,CAT);
-    d.onclick=()=>{const h=el('span',{className:'meow',textContent:'meow 💗'});d.append(h);setTimeout(()=>h.remove(),1200)};
+  for(const c of ['cat walk one','cat walk two','cat sit','cat dog walk three','cat dog sit left']){
+    const dog=c.includes('dog'), d=add(c,dog?DOG:CAT);
+    d.onclick=()=>{const h=el('span',{className:'meow',textContent:dog?'woof 💗':'meow 💗'});d.append(h);setTimeout(()=>h.remove(),1200)};
   }
   add('garden',Array.from({length:14},(_,i)=>`<span style="animation-delay:-${i%5*.6}s">${['🌷','🌸','🌼','🌺'][i%4]}</span>`).join(''));
 }

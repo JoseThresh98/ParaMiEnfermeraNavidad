@@ -3,18 +3,18 @@
 <title>A little Advent, just for you</title><link rel="stylesheet" href="style.css"></head><body>
 <main>
  <div class="beads" id="beads" aria-hidden="true"></div>
- <h1 id="title">For you 💗</h1>
- <form id="gate" class="card" hidden><label for="pw">What's our secret password?</label><input id="pw" type="password" autocomplete="current-password" required><p class="center"><button>Open 💌</button></p><p id="err" class="center" role="alert"></p></form>
+ <h1 id="title">Para mi enfermera 💗</h1>
+ <form id="gate" class="card" hidden><label for="pw">Cual es la contraseña?</label><input id="pw" type="password" autocomplete="current-password" required><p class="center"><button>Open 💌</button></p><p id="err" class="center" role="alert"></p></form>
  <section id="app" hidden>
   <p class="center" id="sub"></p>
   <div class="grid" id="grid"></div>
-  <div id="memories" hidden><h2>Our memories</h2><div class="wall" id="wall"></div></div>
+  <div id="memories" hidden><h2>Nuestros recuerdos</h2><div class="wall" id="wall"></div></div>
  </section>
- <p id="status" class="center" role="status">Loading…</p>
+ <p id="status" class="center" role="status">Cargando…</p>
 </main>
-<div id="player" hidden><button class="soft" id="musicBtn">🎵 Our music</button><div id="frame" hidden></div></div>
-<dialog id="dlg"><div id="content"></div><button id="close">Close</button></dialog>
-<script src="qrcode.js"></script><script src="common.js"></script>
+<div id="player" hidden><button class="soft" id="musicBtn">🎵 Musiquita</button><div id="frame" hidden></div></div>
+<dialog id="dlg"><div id="content"></div><button id="close">Cerrar</button></dialog>
+<script src="common.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const preview=new URLSearchParams(location.search).has('studio')&&window.parent!==window;
@@ -24,14 +24,14 @@ const memo={};
 const get=k=>memo[k]||(memo[k]=preview?[]:read(k));
 const add=(k,v)=>{if(!get(k).includes(v)){get(k).push(v);if(!preview)try{localStorage.setItem(store+k,JSON.stringify(get(k)))}catch{}}};
 const unlocked=n=>preview||new Date()>=new Date(data.year,11,n);
-[...'LOVE★13★YOU'].forEach(c=>$('beads').append(el('span',{textContent:c})));
+[...'★ANDREA★'].forEach(c=>$('beads').append(el('span',{textContent:c})));
 sparkle();critters();
 
 function start(d){
   data=d;store='advent'+d.year;
   $('status').hidden=true;$('gate').hidden=true;$('app').hidden=false;
-  $('title').textContent=`For ${d.name} 💗`;
-  $('sub').textContent=`A new door opens every day of December. Love, ${d.from}`;
+  $('title').textContent=`Para ${d.name} 💗`;
+  $('sub').textContent=`Una puerta se abre cada dia de Diciembre; Con mucho amor, ${d.from}`;
   draw();
   const m=spotify(d.music||'');
   if(m&&m.embed){$('player').hidden=false;$('frame').replaceChildren(el('iframe',{src:m.embed,title:'Our music',allow:'autoplay; encrypted-media; clipboard-write'}))}
@@ -52,26 +52,24 @@ function draw(){
 }
 function show(day){
   const d=data.days[day-1], c=$('content');
-  c.replaceChildren(el('h2',{textContent:`December ${day}`}));
+  c.replaceChildren(el('h2',{textContent:`Diciembre ${day}`}));
   if(d.message)c.append(el('p',{className:'msg',textContent:d.message}));
   (d.photos||[]).forEach(src=>c.append(el('div',{className:'polaroid'},el('img',{src,alt:'A photo of us'}))));
-  if(d.voice)c.append(el('p',{textContent:'🎙️ A voice note for you'}),el('audio',{controls:true,src:d.voice}));
+  if(d.voice)c.append(el('p',{textContent:'🎙️ Una notita para ti'}),el('audio',{controls:true,src:d.voice}));
   if(d.coupon){
-    const used=get('used').includes(day), b=el('button',{textContent:used?'Redeemed 💗':'Redeem',disabled:used});
+    const used=get('used').includes(day), b=el('button',{textContent:used?'Cobrado 💗':'Cobrar',disabled:used});
     b.onclick=async()=>{
-      if(!confirm('Redeem this coupon now?'))return;
+      if(!confirm('Canjear este cupon?'))return;
       add('used',day);b.textContent='Redeemed 💗';b.disabled=true;
-      const text=`💌 I'm redeeming my coupon from December ${day}: ${d.coupon}`;
-      try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert('Copied! Paste it in our chat.')}}catch{}
+      const text=`💌 Quiero cobrar este cupon del dia ${day}: ${d.coupon}`;
+      try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert('Cupon copiado! Mandame un wha con el.')}}catch{}
     };
     c.append(el('div',{className:'coupon'},el('h3',{textContent:'🎟️ Coupon'}),el('p',{className:'msg',textContent:d.coupon}),b));
   }
   const s=spotify(d.link||'');
   if(s){
     if(s.embed){const f=el('iframe',{src:s.embed,title:'Song',width:'100%',height:152,allow:'encrypted-media'});f.style.border=0;c.append(f)}
-    const q=qrcode(0,'M');q.addData(s.open);q.make();
-    const box=el('div',{className:'qr'});box.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
-    c.append(box,el('a',{className:'btn',href:s.open,target:'_blank',rel:'noopener',textContent:'Open in Spotify 🎧'}),el('br'));
+    c.append(el('a',{className:'btn',href:s.open,target:'_blank',rel:'noopener',textContent:'Abrir en Spotify 🎧'}),el('br'));
   }
   add('opened',day);draw();$('dlg').showModal();$('dlg').scrollTop=0;
 }
@@ -85,8 +83,8 @@ if(preview){
 }else{
   fetch('calendar-data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(file=>{
     $('status').hidden=true;$('gate').hidden=false;
-    $('gate').onsubmit=async e=>{e.preventDefault();$('err').textContent='Opening…';
-      try{start(await unlock(file,$('pw').value))}catch{$('err').textContent="Hmm, that's not it. Try again 💗"}};
-  }).catch(()=>{$('status').textContent='Your surprise is still being wrapped. Come back soon 🎀'});
+    $('gate').onsubmit=async e=>{e.preventDefault();$('err').textContent='Abriendo…';
+      try{start(await unlock(file,$('pw').value))}catch{$('err').textContent="Huuuy, esa no es, vuelve a intentar 💗"}};
+  }).catch(()=>{$('status').textContent='Picarona, aun falta para esta. Regresa luego 🎀'});
 }
 </script></body></html>

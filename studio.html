@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Advent Studio</title><link rel="stylesheet" href="style.css"></head><body>
+<main>
+ <h1>Advent Studio 🎀</h1>
+ <div class="card">
+  <p>Fill this in, preview it, then download <b>calendar-data.json</b> and upload that file to your GitHub repository. Drafts save in this browser. Nothing is sent anywhere from this page.</p>
+  <label>Her name<input id="name"></label>
+  <label>Signed by<input id="from"></label>
+  <label>Background music: Spotify playlist or song link<input id="music" placeholder="https://open.spotify.com/playlist/..."></label>
+ </div>
+ <div id="days"></div>
+ <div class="card">
+  <button id="prev" class="soft">👀 Preview all days</button>
+  <label>Secret password (8+ characters, capitals don't matter)<input id="pw" autocomplete="off"></label>
+  <button id="save">⬇️ Download calendar-data.json</button>
+  <p id="info" role="status"></p>
+  <details><summary>Edit a file I downloaded before</summary><p>Type its password above, then choose the file.</p><input type="file" id="load" accept=".json"></details>
+  <div id="pv"></div>
+ </div>
+</main>
+<script src="common.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let data=defaults(), db, timer;
+const say=t=>{$('info').textContent=t};
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('advent-studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=no});
+function dirty(){clearTimeout(timer);timer=setTimeout(()=>{if(db)db.transaction('d','readwrite').objectStore('d').put(data,'draft')},400)}
+const asURL=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)});
+async function shrink(file){
+  const url=URL.createObjectURL(file), img=new Image();
+  try{img.src=url;await img.decode();
+    const k=Math.min(1,1400/Math.max(img.width,img.height)), c=el('canvas',{width:img.width*k,height:img.height*k});
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8);
+  }finally{URL.revokeObjectURL(url)}
+}
+function field(d,key,label,tag='input'){
+  const i=el(tag,{value:d[key]||''});i.oninput=()=>{d[key]=i.value;dirty()};
+  return el('label',{},label,i);
+}
+function dayCard(d,i){
+  const body=el('div'), box=el('details',{className:'card'},el('summary',{textContent:`December ${i+1}`}),body);
+  let rec;
+  function paint(){
+    const photos=el('div',{className:'row'},...(d.photos||[]).map((src,j)=>{
+      const b=el('button',{className:'soft',textContent:'✕',ariaLabel:'Remove photo'});b.onclick=()=>{d.photos.splice(j,1);dirty();paint()};
+      return el('span',{},el('img',{src,className:'thumb',alt:''}),b)}));
+    const pick=el('input',{type:'file',accept:'image/*',multiple:true});
+    pick.onchange=async()=>{for(const f of pick.files){try{(d.photos||(d.photos=[])).push(await shrink(f))}catch{alert(`Couldn't read ${f.name}. Save it as JPG or PNG and try again.`)}}dirty();paint()};
+    const audio=el('input',{type:'file',accept:'audio/*'});
+    audio.onchange=async()=>{if(audio.files[0]){d.voice=await asURL(audio.files[0]);dirty();paint()}};
+    const mic=el('button',{className:'soft',textContent:rec?'⏹️ Stop':'🎙️ Record'});
+    mic.onclick=async()=>{
+      if(rec){rec.stop();return}
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true}), chunks=[];
+        const type=['audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+        rec=new MediaRecorder(stream,type?{mimeType:type}:{});
+        rec.ondataavailable=e=>chunks.push(e.data);
+        rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());d.voice=await asURL(new Blob(chunks,{type:rec.mimeType}));rec=null;dirty();paint()};
+        rec.start();mic.textContent='⏹️ Stop';
+      }catch{alert('Microphone not available. Upload an audio file instead.')}
+    };
+    const del=el('button',{className:'soft',textContent:'Remove voice note'});del.onclick=()=>{delete d.voice;dirty();paint()};
+    body.replaceChildren(
+      field(d,'message','Message','textarea'),
+      el('label',{},'Photos',pick),photos,
+      el('label',{},'Voice note (m4a or mp3, or record here)',audio),mic,
+      d.voice?el('div',{},el('audio',{controls:true,src:d.voice}),del):'',
+      field(d,'coupon','Coupon'),
+      field(d,'link','Spotify song link (makes a player and button)'));
+  }
+  paint();return box;
+}
+function render(){
+  for(const k of ['name','from','music']){$(k).value=data[k]||'';$(k).oninput=()=>{data[k]=$(k).value;dirty()}}
+  $('days').replaceChildren(...data.days.map(dayCard));
+}
+$('prev').onclick=()=>{$('pv').replaceChildren(el('iframe',{className:'preview',src:'index.html?studio',title:'Preview'}));$('pv').scrollIntoView()};
+addEventListener('message',e=>{const f=$('pv').querySelector('iframe');if(f&&e.source===f.contentWindow&&e.data==='ready')f.contentWindow.postMessage({advent:data},'*')});
+$('save').onclick=async()=>{
+  const pw=$('pw').value;
+  if(norm(pw).length<8){say('Please use a password with at least 8 characters.');return}
+  say('Locking it up…');
+  const text=JSON.stringify(await lock(data,pw));
+  const mb=text.length/1048576;
+  const a=el('a',{href:URL.createObjectURL(new Blob([text],{type:'application/json'})),download:'calendar-data.json'});a.click();
+  say(`Downloaded (${mb.toFixed(1)} MB).`+(mb>24?' Too big for GitHub web upload (25 MB limit): remove some photos or shorten voice notes.':''));
+};
+$('load').onchange=async()=>{
+  try{data=await unlock(JSON.parse(await $('load').files[0].text()),$('pw').value);render();dirty();say('Loaded!')}
+  catch{say('Could not open it. Check the password and file.')}
+};
+(async()=>{try{db=await idb();const r=db.transaction('d').objectStore('d').get('draft');r.onsuccess=()=>{if(r.result)data=r.result;render()};r.onerror=render}catch{render()}})();
+</script></body></html>

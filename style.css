@@ -35,7 +35,6 @@ dialog::backdrop{background:#5b2a5699}
 .wall .polaroid{margin:0}.wall img{aspect-ratio:1;object-fit:cover}
 .coupon{border:3px dashed var(--hot);border-radius:18px;padding:12px;margin:12px 0;background:#ffeaf4}
 audio{width:100%;margin:8px 0}
-.qr{width:170px;margin:8px auto;background:#fff;padding:10px;border-radius:16px}.qr svg{width:100%;height:auto;display:block}
 #player{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;text-align:center;z-index:5}
 #player iframe{border:0;width:100%;height:80px;display:block;border-radius:14px}
 .fall{position:fixed;top:-30px;pointer-events:none;animation:fall linear infinite;z-index:0}
@@ -65,3 +64,8 @@ summary{font-weight:700;cursor:pointer}
 body:has(#player:not([hidden])) .garden{bottom:62px}
 body:has(#player:not([hidden])) .walk{bottom:76px}
 .beads{padding-top:62px}
+.cat.dog{color:#e8b98a}
+.walk.three{width:90px;animation-duration:27s;animation-delay:-5s}
+.sit.left{left:6px;right:auto;transform:none;color:#d9a273}
+.sit.left .meow{transform:none}
+@media (prefers-reduced-motion:reduce){.walk.three{left:200px}}
