@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap');
+:root{--ink:#5b2a56;--pink:#ff8fc0;--hot:#e0508f;--lav:#cdb4f6;--sky:#bfe3ff;--cream:#fff8fb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Quicksand,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffd6e8,#e7d8ff 55%,#cfe9ff) fixed;padding:0 16px 190px}
+[hidden]{display:none!important}
+main{max-width:760px;margin:auto}
+h1,h2,h3{font-family:'Dancing Script',cursive;text-align:center;margin:.3em 0}
+h1{font-size:clamp(2.2rem,9vw,3.6rem);color:var(--hot);text-shadow:0 2px 0 #fff}
+h2{font-size:2rem}
+p.center{text-align:center}
+.beads{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;padding-top:18px}
+.beads span{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--pink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.beads span:nth-child(3n){border-color:var(--lav)}.beads span:nth-child(3n+1){border-color:#8fcbff}
+.card{background:var(--cream);border-radius:24px;padding:20px;margin:16px auto;box-shadow:0 8px 24px #a0508f2b;border:2px solid #fff}
+button,.btn{font:700 1rem Quicksand,sans-serif;border:0;border-radius:99px;padding:11px 18px;background:var(--hot);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:4px}
+button.soft,.btn.soft{background:#f3e6ff;color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+input,textarea{font:500 16px Quicksand,sans-serif;color:var(--ink);width:100%;padding:11px;border:2px solid #f2c6dd;border-radius:14px;background:#fff;margin:4px 0 10px}
+label{font-weight:700;display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:96px;grid-auto-flow:dense;gap:12px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(5,1fr);grid-auto-rows:120px}}
+.door.big{grid-area:span 2/span 2;font-size:4.2rem}.door.wide{grid-column:span 2}.door.tall{grid-row:span 2}
+.door{min-width:0;margin:0;border-radius:22px;border:3px dashed #fff;padding:4px;font:700 2.4rem 'Dancing Script',cursive;color:#fff;background:var(--pink);box-shadow:0 6px 14px #a0508f33;transition:transform .2s}
+.door:nth-child(4n+2){background:#b995f0}.door:nth-child(4n+3){background:#7fbdf0}.door:nth-child(4n){background:#e9719f}
+.door:hover{transform:rotate(-3deg) scale(1.05)}
+.door small{display:block;font:700 .8rem Quicksand,sans-serif}
+.door.locked{opacity:.55}.door.opened{background:#fff;color:var(--hot);border:3px solid var(--pink)}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+dialog{border:0;border-radius:28px;padding:18px;width:min(92vw,480px);max-height:88vh;background:var(--cream);color:var(--ink);text-align:center}
+dialog::backdrop{background:#5b2a5699}
+.msg{white-space:pre-wrap;font-size:1.08rem;line-height:1.5}
+.polaroid{background:#fff;padding:8px 8px 28px;box-shadow:0 5px 14px #0002;margin:12px auto;max-width:100%;transform:rotate(-1.5deg)}
+.polaroid img{width:100%;display:block}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.wall .polaroid{margin:0}.wall img{aspect-ratio:1;object-fit:cover}
+.coupon{border:3px dashed var(--hot);border-radius:18px;padding:12px;margin:12px 0;background:#ffeaf4}
+audio{width:100%;margin:8px 0}
+.qr{width:170px;margin:8px auto;background:#fff;padding:10px;border-radius:16px}.qr svg{width:100%;height:auto;display:block}
+#player{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;text-align:center;z-index:5}
+#player iframe{border:0;width:100%;height:80px;display:block;border-radius:14px}
+.fall{position:fixed;top:-30px;pointer-events:none;animation:fall linear infinite;z-index:0}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+main{position:relative;z-index:1}
+iframe.preview{width:100%;height:80vh;border:3px solid var(--pink);border-radius:20px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.thumb{width:74px;height:74px;object-fit:cover;border-radius:12px}
+summary{font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fall{display:none}.shake{animation:none}}
+.cat{position:fixed;width:84px;z-index:4;cursor:pointer;color:#fff;filter:drop-shadow(0 3px 4px #5b2a5655)}
+.cat svg{display:block;width:100%;overflow:visible}
+.walk{bottom:104px;left:0;animation:walk 22s linear infinite}
+.walk.two{width:62px;color:#ffb866;animation-duration:31s;animation-delay:-12s}
+.sit{right:6px;top:8px;width:58px;color:#8d7a99;transform:scaleX(-1)}.sit .leg{display:none}
+@keyframes walk{0%{transform:translateX(-110px) scaleX(1)}49%{transform:translateX(100vw) scaleX(1)}50%{transform:translateX(100vw) scaleX(-1)}99%{transform:translateX(-110px) scaleX(-1)}100%{transform:translateX(-110px) scaleX(1)}}
+.tail{transform-origin:28px 62px;animation:wag 1.4s ease-in-out infinite alternate}@keyframes wag{to{transform:rotate(22deg)}}
+.leg{transform-box:fill-box;transform-origin:top;animation:step .7s ease-in-out infinite alternate}.leg.b{animation-direction:alternate-reverse}
+@keyframes step{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.meow{position:absolute;bottom:100%;left:0;background:#fff;color:var(--ink);border-radius:12px;padding:3px 8px;font-weight:700;white-space:nowrap}
+.sit .meow{top:100%;bottom:auto;transform:scaleX(-1)}
+.garden{position:fixed;left:0;right:0;bottom:90px;display:flex;justify-content:space-around;overflow:hidden;font-size:22px;pointer-events:none;z-index:3}
+.garden span{transform-origin:bottom;animation:sway 2.5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.walk,.garden span,.tail,.leg,.eye{animation:none}.walk{left:12px}.walk.two{left:110px}}
+.garden{bottom:0}.walk{bottom:14px}
+body:has(#player:not([hidden])) .garden{bottom:62px}
+body:has(#player:not([hidden])) .walk{bottom:76px}
+.beads{padding-top:62px}
